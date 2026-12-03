@@ -2,14 +2,14 @@ from typing import List, Dict, Any, Literal
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import datetime, timedelta
-from backend.db import Source, Message
+from backend.db import SOURCE_STATUSES_IN_PROGRESS, Source, Message
 
 AssistantStatus = Literal["draft", "building", "ready", "error"]
 
 def compute_assistant_status(sources: List[Dict[str, Any]]) -> AssistantStatus:
     if not sources:
         return "draft"
-    if any(s.get("status") in ["queued", "crawling", "parsing", "indexing"] for s in sources):
+    if any(s.get("status") in SOURCE_STATUSES_IN_PROGRESS for s in sources):
         return "building"
     if any(s.get("status") == "indexed" for s in sources):
         return "ready"

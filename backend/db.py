@@ -410,6 +410,37 @@ def delete_source(db: Session, source_id: str, chatbot_id: str) -> bool:
     db.commit()
     return True
 
+SOURCE_STATUSES_IN_PROGRESS = ("queued", "crawling", "parsing", "indexing")
+# A crawl visits at most MAX_CRAWL_PAGES pages one at a time; one still unfinished after this long
+# died with its process, for example in a deploy, and no longer blocks the next crawl.
+STALE_CRAWL_AFTER = timedelta(hours=2)
+
+def _crawl_in_progress():
+    return Source.status.in_(SOURCE_STATUSES_IN_PROGRESS) & (Source.updated_at > datetime.utcnow() - STALE_CRAWL_AFTER)
+
+def list_url_sources_crawled_before(db: Session, cutoff: datetime) -> list[Source]:
+    return (
+        db.query(Source)
+        .filter(Source.type == "url", Source.updated_at < cutoff, ~_crawl_in_progress())
+        .order_by(Source.updated_at)
+        .all()
+    )
+
+def claim_source_crawl(db: Session, source: Source, crawled_before: datetime | None) -> bool:
+    """Queue a crawl of the source unless its assistant is already crawling, or the source was crawled since
+    `crawled_before`. Locking the assistant's row makes the check and the claim one step across processes."""
+    db.query(Chatbot.id).filter(Chatbot.id == source.chatbot_id).with_for_update().first()
+    busy = db.query(Source.id).filter(Source.chatbot_id == source.chatbot_id, _crawl_in_progress()).first()
+    db.refresh(source)
+    if busy or (crawled_before is not None and source.updated_at >= crawled_before):
+        db.rollback()
+        return False
+    source.status = "queued"
+    source.error = None
+    source.updated_at = datetime.utcnow()
+    db.commit()
+    return True
+
 def insert_message(db: Session, chatbot_id: str, role: str, content: str, ip: str = "", user_identifier: str = "",
                     model: str = "", prompt_tokens: int = 0, completion_tokens: int = 0, total_tokens: int = 0) -> Message:
     id = f"msg_{int(datetime.utcnow().timestamp() * 1000)}_{''.join(random.choices(string.ascii_lowercase + string.digits, k=6))}"

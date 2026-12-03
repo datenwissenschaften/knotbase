@@ -14,7 +14,7 @@ from backend.analytics import (
 )
 from backend.config import DISABLE_AUTH, PLATFORM_DEFAULT_MODEL
 from backend.db import (
-    Message, conversation_takeover_active,
+    Message, claim_source_crawl, conversation_takeover_active,
     find_chatbot, get_chat_stats, get_chatbot_appearance, get_chatbot_prompt_extras, get_chatbot_settings,
     get_chatbot_whatsapp_settings, get_global_stats, insert_chatbot, insert_message, list_messages, list_sources,
     remove_chatbot, set_conversation_takeover, update_chatbot_settings,
@@ -178,6 +178,8 @@ def recrawl_chatbot(id: str, background_tasks: BackgroundTasks, user=Depends(aut
         ssrf_error = validate_url_for_ssrf(target_url)
         if ssrf_error:
             raise HTTPException(status_code=400, detail="We can't crawl that address.")
+        if existing_url_source and not claim_source_crawl(db, existing_url_source, crawled_before=None):
+            raise HTTPException(status_code=409, detail="This assistant is already learning from its website.")
 
         new_name = derive_website_title(target_url)
         if is_valid_chatbot_name(new_name):
