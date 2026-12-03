@@ -111,6 +111,15 @@ Website-learned Markdown is read-only. Custom Markdown is created and edited in 
 separate `manual` sources; file uploads are rejected. Website recrawls replace only the URL source
 directory, preserving custom Markdown sources.
 
+`backend/recrawl.py` recrawls website sources on a schedule. The app's lifespan starts an asyncio
+loop that, every 15 minutes, recrawls each URL source whose last crawl is older than
+`RECRAWL_INTERVAL_HOURS`, oldest first, one at a time with a pause between crawls, through the same
+`ingest_url` as a manual recrawl. A crawl starts only through `claim_source_crawl`, which locks the
+assistant's row and refuses while any of its sources is still being crawled, so a manual and a
+scheduled crawl of one assistant never overlap; a crawl unfinished after two hours counts as dead.
+On PostgreSQL an advisory lock lets one process run each round, so several containers, as during a
+Dokku deploy, still crawl one assistant at a time. A failing assistant is logged and the round goes on.
+
 The no-LLM CSS, XPath, and regex extraction strategies are intentionally not part of generic site
 ingestion: they require a stable, site-specific schema. Filtered Markdown preserves arbitrary
 business content without model-assisted extraction.

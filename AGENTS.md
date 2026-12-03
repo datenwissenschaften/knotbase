@@ -35,6 +35,7 @@ backend/
   ingestion.py                    Crawl4AI URL/PDF ingestion and background task helpers
   knowledge.py                    filesystem Markdown knowledge store
   rag.py                          file-level BM25 retrieval, cached index, and grounded prompts
+  recrawl.py                      scheduled website recrawls started from the app lifespan
   routers/
     admin.py                      user administration and support impersonation for ADMIN_EMAIL
     auth.py                       registration and login
@@ -217,7 +218,9 @@ URL and browser requests with the standalone SSRF guard, then uses Crawl4AI's bu
 crawl, domain/content-type filters, pruning content filter, Markdown generator, and LXML scraper.
 Website-learned Markdown is read-only in the dashboard. Owners add separate custom Markdown through
 the in-app editor; file uploads are rejected. A website recrawl replaces only its URL source
-directory and must preserve custom Markdown sources.
+directory and must preserve custom Markdown sources. `backend/recrawl.py` recrawls URL sources older
+than `RECRAWL_INTERVAL_HOURS` from a loop in the app lifespan; every recrawl, manual or scheduled, of
+an existing source goes through `claim_source_crawl()` so one assistant never crawls twice at once.
 At chat time the current
 Markdown files are split in memory with LlamaIndex `SentenceSplitter` and scored with BM25, but
 retrieval selects whole files: chunk scores are aggregated per file, and each sufficiently relevant

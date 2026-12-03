@@ -15,5 +15,5 @@ in `docs/FUTURE.md`.
 
 ## Deferred work
 
-Scheduled recrawling and per-request model routing remain tracked in `docs/FUTURE.md`.
+Per-request model routing remains tracked in `docs/FUTURE.md`.
 Knowledge editing is implemented directly against the authoritative Markdown files.

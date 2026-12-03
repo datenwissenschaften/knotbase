@@ -34,6 +34,8 @@ PLATFORM_DEFAULT_MODEL = os.getenv("DEFAULT_CHAT_MODEL", "nvidia/nemotron-3-ultr
 PLATFORM_FALLBACK_MODEL = os.getenv("FALLBACK_CHAT_MODEL", "")
 DAILY_MESSAGE_LIMIT_PER_BOT = int(os.getenv("DAILY_MESSAGE_LIMIT_PER_BOT", "300"))
 WHATSAPP_GRAPH_API_VERSION = os.getenv("WHATSAPP_GRAPH_API_VERSION", "v26.0")
+# Hours after which a website source is crawled again on its own; 0 turns scheduled recrawls off.
+RECRAWL_INTERVAL_HOURS = int(os.getenv("RECRAWL_INTERVAL_HOURS", "24"))
 
 DATA_DIR = os.getenv("DATA_DIR", os.path.join(os.getcwd(), "data"))
 AVATAR_DIR = os.path.join(DATA_DIR, "avatars")
@@ -79,6 +81,8 @@ PROVIDER_REGISTRY = {
 }
 
 def validate_env():
+    if RECRAWL_INTERVAL_HOURS < 0:
+        raise ValueError("RECRAWL_INTERVAL_HOURS must be 0 (off) or a positive number of hours")
     if SMTP_HOST and not SMTP_FROM:
         raise ValueError("SMTP_FROM must be configured when SMTP_HOST is set")
     if os.getenv("NODE_ENV") == "production" and not os.getenv("JWT_SECRET"):

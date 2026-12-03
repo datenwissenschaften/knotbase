@@ -22,7 +22,7 @@ plus PostgreSQL. There is no hosted service, account or licence key behind it.
 ## Features
 
 - **Website crawling** with Crawl4AI deep crawls, SSRF protection and read-only crawled Markdown, plus
-  custom Markdown written in the dashboard.
+  custom Markdown written in the dashboard. Websites are recrawled automatically, daily by default.
 - **Grounded answers** from file-level BM25 retrieval over the current Markdown; no vector database.
 - **Embeddable widget**, floating or inline, styled from the crawled site, with streamed replies.
 - **WhatsApp Cloud API** channel with signed webhooks and encrypted, write-only credentials.
@@ -107,9 +107,10 @@ RetroSpeedLab wants a bot that answers questions about its website and its docum
    <script src="https://knotbase.retrospeedlab.com/chatbot-widget.js" async></script>
    ```
 
-5. **Update** with **Update from website** in the Knowledge tab when www.retrospeedlab.com changes.
-   It recrawls the assistant's main website, replaces only that website's Markdown and keeps custom
-   Markdown; repeat the API call above for the docs.
+5. **Update** happens on its own: every website source is recrawled once its last crawl is older
+   than `RECRAWL_INTERVAL_HOURS` (24 by default). Use **Update from website** in the Knowledge tab to
+   recrawl the main website right away. Either way only that website's Markdown is replaced and
+   custom Markdown is kept.
 
 The widget needs a public `https://` address; `localhost` only works for testing on your own machine.
 
@@ -131,7 +132,7 @@ git push dokku main
 ```
 
 The container prepares `/app/data` and runs the app as an unprivileged user. Database migrations run
-at startup.
+at startup, and the app recrawls websites on its own schedule, so no cron job is needed.
 
 ## Configuration
 
@@ -156,6 +157,7 @@ All settings are environment variables; `.env.example` lists every one with a co
 | `FALLBACK_CHAT_MODEL` | A second OpenRouter model tried when the default fails; empty means none | empty |
 | `DAILY_MESSAGE_LIMIT_PER_BOT` | Public messages per assistant per day, an abuse guard; `0` disables | `300` |
 | `MAX_CRAWL_PAGES`, `MAX_CRAWL_DEPTH`, `MAX_URL_PATH_SEGMENTS` | Crawl limits per website | `10`, `2`, `1` |
+| `RECRAWL_INTERVAL_HOURS` | Recrawl a website once its last crawl is this many hours old; `0` turns scheduled recrawls off | `24` |
 | `WHATSAPP_GRAPH_API_VERSION` | Meta Graph API version for WhatsApp replies | `v26.0` |
 | `PORT` | Port the container listens on | `8000` |
 

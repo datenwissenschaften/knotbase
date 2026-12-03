@@ -1,17 +1,32 @@
+import asyncio
+from contextlib import asynccontextmanager
+from datetime import timedelta
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 
-from backend.config import validate_env
+from backend.config import RECRAWL_INTERVAL_HOURS, validate_env
 from backend.db import init_db
+from backend.recrawl import run_recrawl_scheduler
 from backend.routers import admin, auth, chatbots, developer_api, knowledge, providers, public, whatsapp
 
 validate_env()
 init_db()
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    scheduler = None
+    if RECRAWL_INTERVAL_HOURS:
+        scheduler = asyncio.create_task(run_recrawl_scheduler(timedelta(hours=RECRAWL_INTERVAL_HOURS)))
+    yield
+    if scheduler:
+        scheduler.cancel()
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
