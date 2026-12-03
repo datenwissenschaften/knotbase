@@ -20,11 +20,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY backend/requirements.txt ./backend/requirements.txt
+# libatomic1 is listed so the auto-remove below keeps it: Playwright's bundled node needs it.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,target=/root/.cache/pip \
     apt-get update \
-    && apt-get install -y --no-install-recommends build-essential util-linux \
+    && apt-get install -y --no-install-recommends build-essential util-linux libatomic1 \
     && pip install -r backend/requirements.txt \
     && python -m playwright install --with-deps chromium \
     && apt-get purge -y --auto-remove build-essential
