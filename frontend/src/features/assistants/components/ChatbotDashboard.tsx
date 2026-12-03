@@ -353,7 +353,7 @@ export default function ChatbotDashboard({
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={sourceStatusVariant(s.status)}>{plainSourceStatus(s.status)}</Badge>
-                      <span className="text-xs opacity-60">{new Date(s.updatedAt).toLocaleString()}</span>
+                      <span className="text-xs opacity-60">Last crawled {new Date(s.updatedAt).toLocaleString()}</span>
                       {typeof s.pageCount === 'number' && (
                         <span className="text-xs opacity-60">• {s.pageCount} {s.pageCount === 1 ? 'page' : 'pages'} crawled</span>
                       )}
