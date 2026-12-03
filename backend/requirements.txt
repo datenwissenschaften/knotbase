@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+psycopg[binary]
+pydantic
+pyjwt
+cryptography
+httpx
+python-multipart
+python-dotenv
+llama-index-core
+llama-index-retrievers-bm25
+requests
+crawl4ai>=0.9.0,<0.10.0

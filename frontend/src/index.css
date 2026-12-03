@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "flowbite-react/plugin/tailwindcss";
+@source "../.flowbite-react/class-list.json";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Shared application tokens. The legacy utility names remain available to feature screens
+ * while resolving to the softer surfaces, borders, and shadows used by the Flowbite layout. */
+:root {
+  --brutal-border-width: 1px;
+  --brutal-border-color: #e2e8f0;
+  --brutal-shadow-color: rgb(15 23 42 / 0.08);
+  --brutal-radius: 0.75rem;
+  --brutal-bg: #ffffff;
+  --brutal-fg: #0f172a;
+  --brutal-primary: #4f46e5;
+  --brutal-secondary: #0891b2;
+  --brutal-accent: #eef2ff;
+  --brutal-accent-fg: #3730a3;
+  --brutal-destructive: #dc2626;
+  --brutal-success: #16a34a;
+  --brutal-muted: #f8fafc;
+  --brutal-ring: #6366f1;
+  --brutal-pressed-offset: 0px;
+}
+
+.dark {
+  --brutal-border-color: #334155;
+  --brutal-shadow-color: rgb(2 6 23 / 0.35);
+  --brutal-bg: #0f172a;
+  --brutal-fg: #f8fafc;
+  --brutal-primary: #818cf8;
+  --brutal-secondary: #22d3ee;
+  --brutal-accent: #312e81;
+  --brutal-accent-fg: #e0e7ff;
+  --brutal-muted: #1e293b;
+  --brutal-ring: #818cf8;
+}
+
+@theme inline {
+  --color-brutal-bg: var(--brutal-bg);
+  --color-brutal-fg: var(--brutal-fg);
+  --color-brutal-primary: var(--brutal-primary);
+  --color-brutal-secondary: var(--brutal-secondary);
+  --color-brutal-accent: var(--brutal-accent);
+  --color-brutal-accent-fg: var(--brutal-accent-fg);
+  --color-brutal-destructive: var(--brutal-destructive);
+  --color-brutal-success: var(--brutal-success);
+  --color-brutal-muted: var(--brutal-muted);
+  --color-brutal: var(--brutal-border-color);
+  --color-brutal-ring: var(--brutal-ring);
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--brutal-bg);
+    color: var(--brutal-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@utility border-3 {
+  border-width: var(--brutal-border-width, 3px);
+}
+@utility border-t-3 {
+  border-top-width: var(--brutal-border-width, 3px);
+}
+@utility border-b-3 {
+  border-bottom-width: var(--brutal-border-width, 3px);
+}
+@utility rounded-brutal {
+  border-radius: var(--brutal-radius, 0px);
+}
+@utility shadow-brutal-sm {
+  box-shadow: 0 1px 2px 0 var(--brutal-shadow-color);
+}
+@utility shadow-brutal {
+  box-shadow: 0 4px 6px -1px var(--brutal-shadow-color), 0 2px 4px -2px var(--brutal-shadow-color);
+}
+@utility shadow-brutal-lg {
+  box-shadow: 0 10px 15px -3px var(--brutal-shadow-color), 0 4px 6px -4px var(--brutal-shadow-color);
+}
+@utility shadow-brutal-xl {
+  box-shadow: 0 20px 25px -5px var(--brutal-shadow-color), 0 8px 10px -6px var(--brutal-shadow-color);
+}
+
+/* Older feature screens still use these utility names. Keep their layout behavior while
+ * removing the heavy typography and all-caps treatment from the former visual system. */
+@layer utilities {
+  .font-black {
+    font-weight: 600;
+  }
+
+  .uppercase {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .bg-brutal-primary,
+  .bg-brutal-destructive {
+    color: #ffffff;
+  }
+}
+
+.markdown-content p + p {
+  margin-top: 0.6rem;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  margin: 0.6rem 0 0.25rem;
+  font-size: 1em;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.markdown-content h1:first-child,
+.markdown-content h2:first-child,
+.markdown-content h3:first-child,
+.markdown-content h4:first-child,
+.markdown-content h5:first-child,
+.markdown-content h6:first-child {
+  margin-top: 0;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  margin: 0.3rem 0;
+  padding-left: 1.25rem;
+}
+
+.markdown-content li + li {
+  margin-top: 0.2rem;
+}
+
+.markdown-content blockquote {
+  margin: 0.45rem 0;
+  padding-left: 0.65rem;
+  border-left: 3px solid currentColor;
+  opacity: 0.85;
+}
+
+.markdown-content hr {
+  margin: 0.65rem 0;
+  border: 0;
+  border-top: 1px solid currentColor;
+  opacity: 0.35;
+}
+
+.markdown-content a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.markdown-content code {
+  border-radius: 0.25rem;
+  padding: 0.05rem 0.25rem;
+  background: rgb(127 127 127 / 0.2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+.markdown-content pre {
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  border-radius: 0.45rem;
+  padding: 0.6rem;
+  background: rgb(0 0 0 / 0.22);
+  white-space: pre-wrap;
+}
+
+.markdown-content pre code {
+  padding: 0;
+  background: transparent;
+  font-size: 0.85em;
+}
