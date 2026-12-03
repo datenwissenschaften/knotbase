@@ -1,4 +1,3 @@
-import asyncio
 from datetime import datetime
 import uuid
 
@@ -7,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from backend.auth import authenticate, find_chatbot_for_request, get_db
 from backend.db import Source, create_source, delete_source, list_sources
-from backend.ingestion import ingest_url, validate_url_for_ssrf
+from backend.ingestion import run_ingest_url, validate_url_for_ssrf
 from backend.knowledge import (
     KnowledgeDocument,
     create_document,
@@ -167,10 +166,6 @@ def delete_knowledge_file_route(fileId: str, chatbotId: str = "", user=Depends(a
     return {"success": True}
 
 
-def _run_ingest_url(source_id: str, chatbot_id: str, url: str):
-    asyncio.run(ingest_url(source_id, chatbot_id, url))
-
-
 @router.post("/sources/{chatbotId}", status_code=202)
 async def create_source_route(
     chatbotId: str,
@@ -200,7 +195,7 @@ async def create_source_route(
 
     source_id = f"src_{uuid.uuid4()}"
     source = create_source(db, source_id, chatbotId, "url", url)
-    background_tasks.add_task(_run_ingest_url, source_id, chatbotId, url)
+    background_tasks.add_task(run_ingest_url, source_id, chatbotId, url)
 
     return {
         "id": source_id,

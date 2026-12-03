@@ -19,7 +19,7 @@ from backend.db import (
     get_chatbot_whatsapp_settings, get_global_stats, insert_chatbot, insert_message, list_messages, list_sources,
     remove_chatbot, set_conversation_takeover, update_chatbot_settings,
 )
-from backend.ingestion import ingest_url, validate_url_for_ssrf
+from backend.ingestion import run_ingest_url, validate_url_for_ssrf
 from backend.lib.assistant_summary import build_assistant_summary
 from backend.lib.avatars import store_avatar, store_widget_icon
 from backend.lib.site_layout import get_scraped_layout
@@ -155,18 +155,13 @@ def create_assistant(body: AssistantBody, background_tasks: BackgroundTasks, use
         source_id = f"src_{uuid.uuid4()}"
         from backend.db import create_source
         create_source(db, source_id, bot_id, "url", website_url)
-        background_tasks.add_task(_run_ingest_url, source_id, bot_id, website_url)
+        background_tasks.add_task(run_ingest_url, source_id, bot_id, website_url)
 
         return build_assistant_summary(db, bot)
     except HTTPException:
         raise
     except Exception:
         raise HTTPException(status_code=500, detail="We couldn't create your assistant. Please try again.")
-
-
-def _run_ingest_url(source_id: str, chatbot_id: str, url: str):
-    import asyncio
-    asyncio.run(ingest_url(source_id, chatbot_id, url))
 
 
 @router.post("/api/chatbots/{id}/recrawl", status_code=202)
@@ -192,7 +187,7 @@ def recrawl_chatbot(id: str, background_tasks: BackgroundTasks, user=Depends(aut
         if not existing_url_source:
             from backend.db import create_source
             create_source(db, source_id, id, "url", target_url)
-        background_tasks.add_task(_run_ingest_url, source_id, id, target_url)
+        background_tasks.add_task(run_ingest_url, source_id, id, target_url)
         return {"sourceId": source_id, "status": "queued", "name": new_name if is_valid_chatbot_name(new_name) else bot.name}
     except HTTPException:
         raise

@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import logging
 from pathlib import Path
@@ -123,3 +124,8 @@ async def ingest_url(source_id: str, chatbot_id: str, url: str):
         if staging.exists():
             shutil.rmtree(staging)
         db.close()
+
+
+def run_ingest_url(source_id: str, chatbot_id: str, url: str):
+    """Crawl on an event loop of its own, so a worker thread can run it without blocking the server's loop."""
+    asyncio.run(ingest_url(source_id, chatbot_id, url))
